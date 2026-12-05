@@ -1,0 +1,9 @@
+{
+  "title": "BK Portfolio",
+  "description": "Showcases UX research case studies and professional resume in a clean portfolio to highlight expertise and academic projects for potential employers.",
+  "language": "en",
+  "accessibility": {
+    "addBypassLinks": true,
+    "ignoreReducedMotion": false
+  }
+}
