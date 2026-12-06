@@ -14,8 +14,6 @@ const projects = [
     accent: "green",
     visual: "mosaic",
     snapshot: "/projects/mosaic-onboarding.png",
-    snapshotAlt:
-      "Mosaic mobile onboarding screens for tracking and reflecting on media",
     href: "/work/mosaic",
     status: "View case study",
   },
@@ -32,8 +30,6 @@ const projects = [
     accent: "green",
     visual: "waypoints",
     snapshot: "/projects/waypoints-map.webp",
-    snapshotAlt:
-      "Waypoints mobile explore screen with a Chicago map and nearby photography locations",
     href: "/work/waypoints",
     status: "View case study",
   },
@@ -50,8 +46,6 @@ const projects = [
     accent: "blue",
     visual: "flow",
     snapshot: "/projects/brave-volunteer.png",
-    snapshotAlt:
-      "Brave Space Alliance volunteer page showing the prominent mailing-list form",
     href: "/work/brave-space-alliance",
     status: "View case study",
   },
@@ -200,7 +194,7 @@ function ProjectVisual({ type }: { type: string }) {
 }
 
 function App() {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const path = window.location.pathname
   const caseSlug = path.startsWith("/work/") ? path.split("/")[2] : ""
   const isCasePage = Boolean(caseSlug)
   const isResumePage = path === "/resume"
@@ -495,22 +489,15 @@ function App() {
 
                 <div className="project-art">
                   {project.snapshot ? (
-                    <ExpandableImage
+                    <img
                       className="project-snapshot"
                       src={project.snapshot}
-                      alt={project.snapshotAlt}
-                      buttonClassName="project-snapshot-button"
-                      onOpen={() =>
-                        setLightboxImage({
-                          src: project.snapshot,
-                          alt: project.snapshotAlt,
-                        })
-                      }
+                      alt=""
                     />
                   ) : (
                     <ProjectVisual type={project.visual} />
                   )}
-                  <span className="snapshot-tag">Click image to enlarge</span>
+                  <span className="snapshot-tag">Research snapshot</span>
                   <div className="coming-soon">
                     <span>Case study</span>
                     <span className="project-case-link">

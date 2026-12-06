@@ -584,21 +584,6 @@ svg {
   filter: saturate(0.45) contrast(0.9);
 }
 
-.project-snapshot-button {
-  position: absolute;
-  inset: 0 0 38px;
-  z-index: 5;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: zoom-in;
-}
-
-.project-snapshot-button:focus-visible {
-  outline: 3px solid var(--color-blue);
-  outline-offset: -5px;
-}
-
 .project-card.visual-mosaic .project-snapshot {
   object-fit: contain;
   padding: 24px;
