@@ -14,6 +14,8 @@ const projects = [
     accent: "green",
     visual: "mosaic",
     snapshot: "/projects/mosaic-onboarding.png",
+    snapshotAlt:
+      "Mosaic mobile onboarding screens for tracking and reflecting on media",
     href: "/work/mosaic",
     status: "View case study",
   },
@@ -30,6 +32,8 @@ const projects = [
     accent: "green",
     visual: "waypoints",
     snapshot: "/projects/waypoints-map.webp",
+    snapshotAlt:
+      "Waypoints mobile explore screen with a Chicago map and nearby photography locations",
     href: "/work/waypoints",
     status: "View case study",
   },
@@ -46,6 +50,8 @@ const projects = [
     accent: "blue",
     visual: "flow",
     snapshot: "/projects/brave-volunteer.png",
+    snapshotAlt:
+      "Brave Space Alliance volunteer page showing the prominent mailing-list form",
     href: "/work/brave-space-alliance",
     status: "View case study",
   },
@@ -110,6 +116,31 @@ function ArrowIcon() {
   )
 }
 
+function ExpandableImage({
+  src,
+  alt,
+  onOpen,
+  className = "",
+  buttonClassName = "",
+}: {
+  src: string
+  alt: string
+  onOpen: () => void
+  className?: string
+  buttonClassName?: string
+}) {
+  return (
+    <button
+      type="button"
+      className={buttonClassName}
+      onClick={onOpen}
+      aria-label={`View larger image: ${alt}`}
+    >
+      <img className={className} src={src} alt={alt} />
+    </button>
+  )
+}
+
 function ProjectVisual({ type }: { type: string }) {
   if (type === "flow") {
     return (
@@ -169,7 +200,7 @@ function ProjectVisual({ type }: { type: string }) {
 }
 
 function App() {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const path = window.location.pathname
   const caseSlug = path.startsWith("/work/") ? path.split("/")[2] : ""
   const isCasePage = Boolean(caseSlug)
   const isResumePage = path === "/resume"
@@ -179,6 +210,10 @@ function App() {
   const [activeNav, setActiveNav] = useState(
     isCasePage ? "work" : isResumePage ? "resume" : "home",
   )
+  const [lightboxImage, setLightboxImage] = useState<{
+    src: string
+    alt: string
+  } | null>(null)
 
   useEffect(() => {
     const caseTitles: Record<string, string> = {
@@ -193,6 +228,22 @@ function App() {
         ? `${caseTitles[caseSlug]} | Brendon Keo`
         : "Brendon Keo | UX Researcher"
   }, [caseSlug, isResumePage])
+
+  useEffect(() => {
+    if (!lightboxImage) return
+
+    const previousOverflow = document.body.style.overflow
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLightboxImage(null)
+    }
+
+    document.body.style.overflow = "hidden"
+    window.addEventListener("keydown", closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener("keydown", closeOnEscape)
+    }
+  }, [lightboxImage])
 
   useEffect(() => {
     const updateBackButton = () => setIsBackCompact(window.scrollY > 180)
@@ -368,10 +419,22 @@ function App() {
               </Link>
             </div>
           </div>
-          <div className="hero-ruler" aria-hidden="true">
-            <span>OBSERVE</span>
-            <span>MAKE SENSE</span>
-            <span>MOVE FORWARD</span>
+          <div className="hero-ruler" aria-label="Research approach">
+            <div>
+              <Text as="span">01</Text>
+              <Text as="strong">Observe</Text>
+              <Text>Understand people, context, and behavior.</Text>
+            </div>
+            <div>
+              <Text as="span">02</Text>
+              <Text as="strong">Make sense</Text>
+              <Text>Find patterns, needs, and root causes.</Text>
+            </div>
+            <div>
+              <Text as="span">03</Text>
+              <Text as="strong">Move forward</Text>
+              <Text>Turn evidence into product direction.</Text>
+            </div>
           </div>
         </section>
 
@@ -432,15 +495,22 @@ function App() {
 
                 <div className="project-art">
                   {project.snapshot ? (
-                    <img
+                    <ExpandableImage
                       className="project-snapshot"
                       src={project.snapshot}
-                      alt=""
+                      alt={project.snapshotAlt}
+                      buttonClassName="project-snapshot-button"
+                      onOpen={() =>
+                        setLightboxImage({
+                          src: project.snapshot,
+                          alt: project.snapshotAlt,
+                        })
+                      }
                     />
                   ) : (
                     <ProjectVisual type={project.visual} />
                   )}
-                  <span className="snapshot-tag">Research snapshot</span>
+                  <span className="snapshot-tag">Click image to enlarge</span>
                   <div className="coming-soon">
                     <span>Case study</span>
                     <span className="project-case-link">
@@ -578,9 +648,16 @@ function App() {
 
           <div className="evidence-gallery">
             <figure>
-              <img
+              <ExpandableImage
                 src="/projects/brave-volunteer.png"
                 alt="Brave Space Alliance volunteer page showing that the prominent form signs users up for a mailing list"
+                buttonClassName="evidence-image-button"
+                onOpen={() =>
+                  setLightboxImage({
+                    src: "/projects/brave-volunteer.png",
+                    alt: "Brave Space Alliance volunteer page showing that the prominent form signs users up for a mailing list",
+                  })
+                }
               />
               <figcaption>
                 <span>01</span>
@@ -589,9 +666,16 @@ function App() {
               </figcaption>
             </figure>
             <figure>
-              <img
+              <ExpandableImage
                 src="/projects/brave-donate.png"
                 alt="Donation page with three differently labeled donation buttons highlighted"
+                buttonClassName="evidence-image-button"
+                onOpen={() =>
+                  setLightboxImage({
+                    src: "/projects/brave-donate.png",
+                    alt: "Donation page with three differently labeled donation buttons highlighted",
+                  })
+                }
               />
               <figcaption>
                 <span>02</span>
@@ -600,9 +684,16 @@ function App() {
               </figcaption>
             </figure>
             <figure>
-              <img
+              <ExpandableImage
                 src="/projects/brave-support.png"
                 alt="Support group page where a group contact button unexpectedly opens an email client"
+                buttonClassName="evidence-image-button"
+                onOpen={() =>
+                  setLightboxImage({
+                    src: "/projects/brave-support.png",
+                    alt: "Support group page where a group contact button unexpectedly opens an email client",
+                  })
+                }
               />
               <figcaption>
                 <span>03</span>
@@ -810,9 +901,16 @@ function App() {
 
           <div className="evidence-gallery mosaic-gallery">
             <figure>
-              <img
+              <ExpandableImage
                 src="/projects/waypoints-map.webp"
                 alt="Waypoints high-fidelity explore screen with a large Chicago map, nearby photo locations, and a selected waypoint"
+                buttonClassName="evidence-image-button"
+                onOpen={() =>
+                  setLightboxImage({
+                    src: "/projects/waypoints-map.webp",
+                    alt: "Waypoints high-fidelity explore screen with a large Chicago map, nearby photo locations, and a selected waypoint",
+                  })
+                }
               />
               <figcaption>
                 <span>01</span>
@@ -821,9 +919,16 @@ function App() {
               </figcaption>
             </figure>
             <figure>
-              <img
+              <ExpandableImage
                 src="/projects/waypoints-voting.webp"
                 alt="Waypoints voting screen showing a photo of Cloud Gate with controls to vote or save it"
+                buttonClassName="evidence-image-button"
+                onOpen={() =>
+                  setLightboxImage({
+                    src: "/projects/waypoints-voting.webp",
+                    alt: "Waypoints voting screen showing a photo of Cloud Gate with controls to vote or save it",
+                  })
+                }
               />
               <figcaption>
                 <span>02</span>
@@ -832,9 +937,16 @@ function App() {
               </figcaption>
             </figure>
             <figure>
-              <img
+              <ExpandableImage
                 src="/projects/waypoints-suggest.webp"
                 alt="Waypoints create-a-waypoint form with a location preview, reference photo upload, and safety details"
+                buttonClassName="evidence-image-button"
+                onOpen={() =>
+                  setLightboxImage({
+                    src: "/projects/waypoints-suggest.webp",
+                    alt: "Waypoints create-a-waypoint form with a location preview, reference photo upload, and safety details",
+                  })
+                }
               />
               <figcaption>
                 <span>03</span>
@@ -1045,9 +1157,16 @@ function App() {
 
           <div className="evidence-gallery mosaic-gallery">
             <figure>
-              <img
+              <ExpandableImage
                 src="/projects/mosaic-onboarding.png"
                 alt="Six Mosaic onboarding screens explaining media tracking, diary entries, shelves, and social discovery"
+                buttonClassName="evidence-image-button"
+                onOpen={() =>
+                  setLightboxImage({
+                    src: "/projects/mosaic-onboarding.png",
+                    alt: "Six Mosaic onboarding screens explaining media tracking, diary entries, shelves, and social discovery",
+                  })
+                }
               />
               <figcaption>
                 <span>01</span>
@@ -1056,9 +1175,16 @@ function App() {
               </figcaption>
             </figure>
             <figure>
-              <img
+              <ExpandableImage
                 src="/projects/mosaic-shelves.png"
                 alt="Mosaic shelf screens showing grid and list views and the flow for adding media to a collection"
+                buttonClassName="evidence-image-button"
+                onOpen={() =>
+                  setLightboxImage({
+                    src: "/projects/mosaic-shelves.png",
+                    alt: "Mosaic shelf screens showing grid and list views and the flow for adding media to a collection",
+                  })
+                }
               />
               <figcaption>
                 <span>02</span>
@@ -1067,9 +1193,16 @@ function App() {
               </figcaption>
             </figure>
             <figure>
-              <img
+              <ExpandableImage
                 src="/projects/mosaic-diary.png"
                 alt="Mosaic screens for writing a media reflection and viewing the diary"
+                buttonClassName="evidence-image-button"
+                onOpen={() =>
+                  setLightboxImage({
+                    src: "/projects/mosaic-diary.png",
+                    alt: "Mosaic screens for writing a media reflection and viewing the diary",
+                  })
+                }
               />
               <figcaption>
                 <span>03</span>
@@ -1121,29 +1254,67 @@ function App() {
               How I work
             </Text>
             <Text as="h2" id="process-title">
-              Thoughtful research, from question to recommendation.
+              Research that is credible, actionable, and tied to product
+              decisions.
             </Text>
           </div>
           <div className="process-steps">
             <div>
               <Text as="span">01</Text>
-              <Text as="h3">Frame the right question</Text>
-              <Text>I start with what the team needs to learn and decide.</Text>
+              <Text as="h3">Research rigor</Text>
+              <Text>I build studies that teams can trust.</Text>
+              <ul>
+                <li>
+                  <strong>Method fit</strong>
+                  Match the approach to the product question and constraints.
+                </li>
+                <li>
+                  <strong>Systematic evidence</strong>
+                  Collect and analyze data using a clear, repeatable process.
+                </li>
+                <li>
+                  <strong>Study transparency</strong>
+                  Surface biases, assumptions, and limitations.
+                </li>
+              </ul>
             </div>
             <div>
               <Text as="span">02</Text>
-              <Text as="h3">Listen beyond the answer</Text>
-              <Text>
-                I pay attention to context, workarounds, and what people
-                actually do.
-              </Text>
+              <Text as="h3">Actionable insights</Text>
+              <Text>I turn complex evidence into clear direction.</Text>
+              <ul>
+                <li>
+                  <strong>Clear synthesis</strong>
+                  Turn patterns into focused, defensible findings.
+                </li>
+                <li>
+                  <strong>Root causes</strong>
+                  Identify underlying problems—not only surface symptoms.
+                </li>
+                <li>
+                  <strong>Practical direction</strong>
+                  Connect findings to evidence-based recommendations.
+                </li>
+              </ul>
             </div>
             <div>
               <Text as="span">03</Text>
-              <Text as="h3">Build a useful story</Text>
-              <Text>
-                I connect evidence to clear findings and practical next steps.
-              </Text>
+              <Text as="h3">Product impact</Text>
+              <Text>I make research useful beyond the final report.</Text>
+              <ul>
+                <li>
+                  <strong>Decision influence</strong>
+                  Shape product, design, and strategic choices.
+                </li>
+                <li>
+                  <strong>Stakeholder clarity</strong>
+                  Communicate effectively across functions.
+                </li>
+                <li>
+                  <strong>Visible outcomes</strong>
+                  Track and communicate what the research changed.
+                </li>
+              </ul>
             </div>
           </div>
         </section>
@@ -1256,7 +1427,13 @@ function App() {
               >
                 Download résumé <ArrowIcon />
               </Link>
-              <Link href="mailto:keo.brendon@gmail.com" className="text-link">
+              <Link
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=keo.brendon@gmail.com"
+                target="_blank"
+                rel="noreferrer"
+                className="text-link"
+                ariaLabel="Compose an email to Brendon Keo in a new tab"
+              >
                 Email me <ArrowIcon />
               </Link>
             </div>
@@ -1487,13 +1664,46 @@ function App() {
         </section>
       </main>
 
+      {lightboxImage && (
+        <div
+          className="lightbox-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setLightboxImage(null)
+          }}
+        >
+          <div
+            className="lightbox-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Expanded project image"
+          >
+            <button
+              type="button"
+              className="lightbox-close"
+              onClick={() => setLightboxImage(null)}
+              autoFocus
+            >
+              Close
+            </button>
+            <img src={lightboxImage.src} alt={lightboxImage.alt} />
+            <p aria-hidden="true">{lightboxImage.alt}</p>
+          </div>
+        </div>
+      )}
+
       <footer>
         <div className="footer-intro">
           <Text as="span">Contact</Text>
           <Text as="h2">Let’s connect.</Text>
         </div>
         <div className="footer-contact-links">
-          <Link href="mailto:keo.brendon@gmail.com" className="footer-cta">
+          <Link
+            href="https://mail.google.com/mail/?view=cm&fs=1&to=keo.brendon@gmail.com"
+            target="_blank"
+            rel="noreferrer"
+            className="footer-cta"
+            ariaLabel="Compose an email to Brendon Keo in a new tab"
+          >
             Email me <ArrowIcon />
           </Link>
           <Link
