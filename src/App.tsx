@@ -194,7 +194,7 @@ function ProjectVisual({ type }: { type: string }) {
 }
 
 function App() {
-  const path = window.location.pathname
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
   const caseSlug = path.startsWith("/work/") ? path.split("/")[2] : ""
   const isCasePage = Boolean(caseSlug)
   const isResumePage = path === "/resume"
