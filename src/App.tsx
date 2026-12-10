@@ -75,6 +75,7 @@ function Link({
   ariaCurrent,
   target,
   rel,
+  onClick,
 }: {
   href: string
   children: ReactNode
@@ -85,6 +86,7 @@ function Link({
   ariaCurrent?: "page" | "location"
   target?: "_blank"
   rel?: string
+  onClick?: () => void
 }) {
   return createElement(
     "a",
@@ -97,6 +99,7 @@ function Link({
       "aria-current": ariaCurrent,
       target,
       rel,
+      onClick,
     },
     children,
   )
@@ -106,6 +109,20 @@ function ArrowIcon() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
       <path d="M4 10h11M11 5l5 5-5 5" />
+    </svg>
+  )
+}
+
+function MenuIcon({ isOpen }: { isOpen: boolean }) {
+  return (
+    <svg
+      className={isOpen ? "is-open" : ""}
+      viewBox="0 0 20 20"
+      aria-hidden="true"
+    >
+      <path className="menu-line menu-line-top" d="M3 5h14" />
+      <path className="menu-line menu-line-middle" d="M3 10h14" />
+      <path className="menu-line menu-line-bottom" d="M3 15h14" />
     </svg>
   )
 }
@@ -194,7 +211,7 @@ function ProjectVisual({ type }: { type: string }) {
 }
 
 function App() {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const path = window.location.pathname
   const caseSlug = path.startsWith("/work/") ? path.split("/")[2] : ""
   const isCasePage = Boolean(caseSlug)
   const isResumePage = path === "/resume"
@@ -204,6 +221,7 @@ function App() {
   const [activeNav, setActiveNav] = useState(
     isCasePage ? "work" : isResumePage ? "resume" : "home",
   )
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [lightboxImage, setLightboxImage] = useState<{
     src: string
     alt: string
@@ -238,6 +256,17 @@ function App() {
       window.removeEventListener("keydown", closeOnEscape)
     }
   }, [lightboxImage])
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMobileMenuOpen(false)
+    }
+
+    window.addEventListener("keydown", closeOnEscape)
+    return () => window.removeEventListener("keydown", closeOnEscape)
+  }, [isMobileMenuOpen])
 
   useEffect(() => {
     const updateBackButton = () => setIsBackCompact(window.scrollY > 180)
@@ -306,13 +335,28 @@ function App() {
             Brendon Keo<span className="wordmark-dot">.</span>
           </Link>
         </div>
-        <nav aria-label="Main navigation">
+        <button
+          type="button"
+          className="nav-menu-toggle"
+          aria-label={isMobileMenuOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="main-navigation"
+          onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+        >
+          <MenuIcon isOpen={isMobileMenuOpen} />
+        </button>
+        <nav
+          id="main-navigation"
+          className={isMobileMenuOpen ? "is-open" : ""}
+          aria-label="Main navigation"
+        >
           <Link
             href={isInnerPage ? "/" : "#top"}
             className={`nav-link nav-home ${
               activeNav === "home" ? "is-active" : ""
             }`}
             ariaCurrent={activeNav === "home" ? "location" : undefined}
+            onClick={() => setIsMobileMenuOpen(false)}
           >
             Home
           </Link>
@@ -322,6 +366,7 @@ function App() {
               ariaHaspopup="true"
               className={`nav-link ${activeNav === "work" ? "is-active" : ""}`}
               ariaCurrent={activeNav === "work" ? "location" : undefined}
+              onClick={() => setIsMobileMenuOpen(false)}
             >
               Work
             </Link>
@@ -357,6 +402,7 @@ function App() {
               activeNav === "experience" ? "is-active" : ""
             }`}
             ariaCurrent={activeNav === "experience" ? "location" : undefined}
+            onClick={() => setIsMobileMenuOpen(false)}
           >
             Experience
           </Link>
@@ -364,6 +410,7 @@ function App() {
             href={`${homePrefix}#about`}
             className={`nav-link ${activeNav === "about" ? "is-active" : ""}`}
             ariaCurrent={activeNav === "about" ? "location" : undefined}
+            onClick={() => setIsMobileMenuOpen(false)}
           >
             About
           </Link>
@@ -373,6 +420,7 @@ function App() {
               activeNav === "resume" ? "is-active" : ""
             }`}
             ariaCurrent={activeNav === "resume" ? "page" : undefined}
+            onClick={() => setIsMobileMenuOpen(false)}
           >
             Résumé
           </Link>
@@ -382,6 +430,7 @@ function App() {
             rel="noreferrer"
             className="nav-contact"
             ariaLabel="Visit Brendon Keo’s LinkedIn profile in a new tab"
+            onClick={() => setIsMobileMenuOpen(false)}
           >
             LinkedIn <ArrowIcon />
           </Link>
@@ -543,35 +592,36 @@ function App() {
           <div className="case-masthead">
             <div>
               <Text as="span" className="eyebrow">
-                Case study 03 · Usability evaluation
+                Case study 03 · Academic usability evaluation
               </Text>
               <Text as="h1" id="brave-title">
-                When users think they succeeded—but didn’t
+                A volunteer journey failed while users believed they succeeded
               </Text>
             </div>
             <Text className="case-lede">
-              A five-participant usability study revealed that every person
-              failed the volunteer sign-up task while believing they had
-              completed it successfully.
+              I evaluated three essential website journeys for Brave Space
+              Alliance, a Chicago-based LGBTQIA+ nonprofit. The study uncovered
+              a critical recruitment barrier: none of five participants found
+              the volunteer application.
             </Text>
           </div>
 
           <div className="case-facts" aria-label="Study overview">
             <div>
               <Text as="span">Context</Text>
-              <Text>Graduate team project</Text>
+              <Text>Academic evaluation, not commissioned client work</Text>
             </div>
             <div>
-              <Text as="span">Team</Text>
-              <Text>3 researchers</Text>
+              <Text as="span">My responsibility</Text>
+              <Text>Planning, moderation, observation, and analysis</Text>
             </div>
             <div>
-              <Text as="span">Sessions</Text>
-              <Text>5 remote moderated tests</Text>
+              <Text as="span">Verified outcome</Text>
+              <Text>0 of 5 completed volunteer registration</Text>
             </div>
             <div>
-              <Text as="span">Study type</Text>
-              <Text>Formative + summative</Text>
+              <Text as="span">Deliverable</Text>
+              <Text>Usability report with proposed design direction</Text>
             </div>
           </div>
 
@@ -581,10 +631,10 @@ function App() {
                 My role
               </Text>
               <Text>
-                Our three-person team rotated facilitator, observer, and
-                evaluator roles across sessions. I contributed to study
-                planning, moderation, behavioral observation, analysis, and the
-                final report.
+                Within a three-person graduate team, I executed study planning,
+                moderation, behavioral observation, analysis, and reporting. We
+                rotated facilitator, observer, and evaluator roles across five
+                remote sessions.
               </Text>
               <div className="case-methods">
                 <Text as="span">Methods</Text>
@@ -596,11 +646,13 @@ function App() {
             </div>
 
             <div className="case-main">
-              <Text as="h2">The research question</Text>
+              <Text as="h2">Could users reach essential ways to participate?</Text>
               <Text>
-                Could people unfamiliar with Brave Space Alliance use its
-                website to volunteer, make a one-time donation, and learn about
-                a support group?
+                Volunteer recruitment, fundraising, and support-group access
+                are central to how a nonprofit connects people with services
+                and opportunities to contribute. We evaluated whether people
+                unfamiliar with the organization could complete each journey
+                and understand where the website sent them.
               </Text>
 
               <div className="metric-row">
@@ -619,15 +671,17 @@ function App() {
               </div>
 
               <div className="finding-callout">
-                <Text as="span">The pivotal finding</Text>
+                <Text as="span">Critical recruitment barrier</Text>
                 <Text as="h2">
-                  Perceived ease concealed a complete task failure.
+                  Confidence concealed a complete volunteer-task failure.
                 </Text>
                 <Text>
                   All five participants selected a volunteer mailing-list form
                   instead of the actual application hidden in the FAQ. They
                   completed the wrong flow in about a minute, then rated it as
-                  easy and reported high confidence.
+                  easy and reported high confidence. This showed that
+                  satisfaction scores alone would have missed a barrier with
+                  direct implications for prospective volunteer recruitment.
                 </Text>
               </div>
             </div>
@@ -648,8 +702,9 @@ function App() {
               />
               <figcaption>
                 <span>01</span>
-                The visually prominent volunteer form was actually a mailing
-                list, while the application was located elsewhere.
+                The prominent form created false completion. The proposed
+                direction separates newsletter enrollment from volunteer
+                registration and puts the application where users look.
               </figcaption>
             </figure>
             <figure>
@@ -666,8 +721,9 @@ function App() {
               />
               <figcaption>
                 <span>02</span>
-                Multiple donation entry points led to the same-looking decision
-                with unclear differences.
+                Multiple donation entry points created uncertainty about which
+                path to choose. Clearer labels could help donors understand the
+                outcome before committing.
               </figcaption>
             </figure>
             <figure>
@@ -684,39 +740,41 @@ function App() {
               />
               <figcaption>
                 <span>03</span>
-                Vague contact labels sent users to email or Instagram without
-                setting that expectation.
+                Vague contact labels opened email or Instagram without warning.
+                Channel-specific labels could better prepare people seeking
+                community support.
               </figcaption>
             </figure>
           </div>
 
           <div className="recommendation-block">
             <Text as="h2" className="eyebrow">
-              What we recommended
+              Proposed design direction
             </Text>
             <div className="recommendation-grid">
               <div>
                 <Text as="span">01</Text>
                 <Text as="h3">Put the application where people look</Text>
                 <Text>
-                  Move the volunteer application out of the FAQ and clearly
-                  distinguish it from newsletter enrollment.
+                  We proposed moving the application out of the FAQ and
+                  distinguishing it from newsletter enrollment so prospective
+                  volunteers can identify the correct path.
                 </Text>
               </div>
               <div>
                 <Text as="span">02</Text>
                 <Text as="h3">Consolidate donation paths</Text>
                 <Text>
-                  Use one clear donation action or label each option by its
-                  distinct outcome.
+                  We proposed one primary donation action, or labels that
+                  explain each option, to reduce uncertainty for donors.
                 </Text>
               </div>
               <div>
                 <Text as="span">03</Text>
                 <Text as="h3">Set expectations before redirecting</Text>
                 <Text>
-                  Identify email and external social links directly in support
-                  group contact labels.
+                  We proposed identifying email and social destinations in the
+                  label so people seeking support know what will open next.
                 </Text>
               </div>
             </div>
@@ -758,34 +816,36 @@ function App() {
           <div className="case-masthead">
             <div>
               <Text as="span" className="eyebrow">
-                Case study 02 · Interaction design and usability
+                Case study 02 · Independent research and design
               </Text>
               <Text as="h1" id="waypoints-title">
-                Making photography a reason to explore the city
+                Research turned a photography concept into a map-first prototype
               </Text>
             </div>
             <Text className="case-lede">
-              A location-based social concept that helps photographers discover
-              subjects, share their work, and compete around real places.
+              I independently took Waypoints from concept through usability
+              testing and three design iterations. The research showed that
+              location state, upload rules, and trust information had to be
+              clearer before the concept could support confident use.
             </Text>
           </div>
 
           <div className="case-facts" aria-label="Study overview">
             <div>
               <Text as="span">Role</Text>
-              <Text>Independent researcher and designer</Text>
+              <Text>End-to-end researcher and interaction designer</Text>
             </div>
             <div>
-              <Text as="span">Participants</Text>
-              <Text>2 usability testers</Text>
+              <Text as="span">Research evidence</Text>
+              <Text>2 testers across 3 core workflows</Text>
             </div>
             <div>
-              <Text as="span">Method</Text>
-              <Text>Remote moderated usability testing</Text>
+              <Text as="span">Research outcome</Text>
+              <Text>Location, upload, and trust requirements clarified</Text>
             </div>
             <div>
-              <Text as="span">Output</Text>
-              <Text>Map-first high-fidelity prototype</Text>
+              <Text as="span">Deliverable</Text>
+              <Text>Interactive prototypes for two mobile layouts</Text>
             </div>
           </div>
 
@@ -795,9 +855,10 @@ function App() {
                 My role
               </Text>
               <Text>
-                I developed the concept, interaction model, low- and
-                high-fidelity prototypes, research plan, moderated sessions,
-                synthesis, and design iteration.
+                I owned the concept, research plan, moderated sessions,
+                synthesis, interaction model, and low- and high-fidelity
+                prototypes. I used each finding to make a specific design
+                decision rather than treating testing as final validation.
               </Text>
               <div className="case-methods">
                 <Text as="span">Methods</Text>
@@ -809,50 +870,55 @@ function App() {
               </div>
             </div>
             <div className="case-main">
-              <Text as="h2">The design challenge</Text>
+              <Text as="h2">The concept depended on location being understandable</Text>
               <Text>
                 Mainstream platforms reward follower count and broad
-                popularity. Waypoints explores whether location-based discovery
-                and friendly competition can make photography feel more local,
-                creative, and motivating for hobbyists.
+                popularity. Waypoints instead organizes photography around real
+                places, local discovery, and voting. For that model to work,
+                people needed to understand where they were, which waypoint was
+                nearby, when uploads were allowed, and how locations and photos
+                would be reviewed.
               </Text>
               <div className="metric-row">
                 <div>
+                  <Text as="strong">6/6</Text>
+                  <Text>Task attempts completed, with observed friction</Text>
+                </div>
+                <div>
                   <Text as="strong">3</Text>
-                  <Text>Core tasks tested</Text>
+                  <Text>Core workflows evaluated</Text>
                 </div>
                 <div>
-                  <Text as="strong">2</Text>
-                  <Text>Moderated participants</Text>
-                </div>
-                <div>
-                  <Text as="strong">All</Text>
-                  <Text>Tasks completed by both participants</Text>
+                  <Text as="strong">3</Text>
+                  <Text>Design iterations from concept to high fidelity</Text>
                 </div>
               </div>
               <div className="research-process">
                 <div>
-                  <Text as="span">01 · Frame</Text>
-                  <Text as="h3">Design the core loop</Text>
+                  <Text as="span">01 · Product model</Text>
+                  <Text as="h3">Define a location-based core loop</Text>
                   <Text>
-                    Discover a nearby place, capture a photo, compete through
-                    voting, and return as rankings refresh.
+                    I translated discover, capture, vote, and return into three
+                    testable workflows: explore a waypoint, upload a photo, and
+                    suggest a new location.
                   </Text>
                 </div>
                 <div>
-                  <Text as="span">02 · Test</Text>
-                  <Text as="h3">Observe three key tasks</Text>
+                  <Text as="span">02 · Research finding</Text>
+                  <Text as="h3">Make proximity and system status explicit</Text>
                   <Text>
-                    Participants found and voted at a waypoint, uploaded a
-                    photo, and suggested a new location.
+                    Both participants completed the tasks, but their questions
+                    and backtracking exposed uncertainty about location,
+                    distance, upload eligibility, and saved uploads.
                   </Text>
                 </div>
                 <div>
-                  <Text as="span">03 · Iterate</Text>
-                  <Text as="h3">Make location visible</Text>
+                  <Text as="span">03 · Design response</Text>
+                  <Text as="h3">Build the interface around the map</Text>
                   <Text>
-                    The next prototype enlarged the map, clarified distance and
-                    current location, and exposed safety information.
+                    I expanded the map, clarified current location and
+                    proximity, surfaced upload states, and added privacy and
+                    safety disclosures.
                   </Text>
                 </div>
               </div>
@@ -864,8 +930,9 @@ function App() {
               <Text as="span">Finding 01</Text>
               <Text as="h3">Location context was too easy to miss</Text>
               <Text>
-                Participants wanted to see their current position and better
-                understand distance, proximity, and when an upload was allowed.
+                Participants wanted their current position, waypoint distance,
+                and upload eligibility to be visible. I made the map dominant
+                and added clearer proximity states.
               </Text>
             </div>
             <div>
@@ -873,7 +940,8 @@ function App() {
               <Text as="h3">Useful features needed clearer language</Text>
               <Text>
                 “Save upload for later,” “shots,” and ranking labels did not
-                consistently communicate what would happen next.
+                consistently communicate what would happen next. I revised
+                labels and separated saved uploads into a dedicated flow.
               </Text>
             </div>
             <div>
@@ -881,7 +949,9 @@ function App() {
               <Text as="h3">Trust was part of the experience</Text>
               <Text>
                 Both participants asked how new waypoints, photo authenticity,
-                moderation, and location safety would be verified.
+                moderation, and location safety would be verified. I added
+                disclosures, reporting controls, and more complete waypoint
+                submission requirements.
               </Text>
             </div>
           </div>
@@ -901,8 +971,8 @@ function App() {
               />
               <figcaption>
                 <span>01</span>
-                The redesigned explore screen gives the map priority and makes
-                current location and waypoint distance easier to understand.
+                The map-first redesign makes current location, distance, and
+                waypoint availability visible at the point of decision.
               </figcaption>
             </figure>
             <figure>
@@ -919,8 +989,8 @@ function App() {
               />
               <figcaption>
                 <span>02</span>
-                A photo-centered waypoint view separates voting from upload
-                actions while keeping the place visible.
+                The photo-centered view separates voting and uploading while
+                preserving the location context that participants expected.
               </figcaption>
             </figure>
             <figure>
@@ -937,8 +1007,8 @@ function App() {
               />
               <figcaption>
                 <span>03</span>
-                The expanded suggestion flow adds location context, a reference
-                photo, and clearer expectations for review.
+                The expanded suggestion flow adds a location preview, reference
+                photo, and review expectations in response to trust concerns.
               </figcaption>
             </figure>
           </div>
@@ -948,13 +1018,14 @@ function App() {
               The iteration
             </Text>
             <Text as="h2">
-              The map became the interface—not just its background.
+              Research made the map the interface, not its background.
             </Text>
             <Text>
-              The high-fidelity direction reduced oversized headings, expanded
-              the map, clarified proximity states, and added safety, moderation,
-              reporting, and saved-upload flows around the core photography
-              experience.
+              The final deliverables include standard and widescreen mobile
+              prototypes with the same core navigation and functionality. This
+              let me account for different screen proportions while preserving
+              the map, photo actions, proximity states, and trust information
+              that the research identified as essential.
             </Text>
           </div>
         </section>
@@ -997,32 +1068,33 @@ function App() {
                 Case study 01 · Generative and evaluative research
               </Text>
               <Text as="h1" id="mosaic-title">
-                Designing media tracking for people who don’t want another task
+                Clarifying a media tracker before asking users to build a habit
               </Text>
             </div>
             <Text className="case-lede">
-              Three rounds of research shaped Mosaic, a mobile concept for
-              organizing and reflecting on books, films, music, shows, and
-              games.
+              Within a distributed four-person team, I researched how people
+              organize and reflect on media. Competitive analysis and three
+              research rounds informed Mosaic’s product strategy, information
+              architecture, and high-fidelity prototype.
             </Text>
           </div>
 
           <div className="case-facts" aria-label="Study overview">
             <div>
               <Text as="span">Role</Text>
-              <Text>Research and design</Text>
+              <Text>UX researcher in a distributed team</Text>
             </div>
             <div>
-              <Text as="span">Team</Text>
-              <Text>4 researchers and designers</Text>
+              <Text as="span">Strategic input</Text>
+              <Text>Goodreads and Letterboxd competitive analysis</Text>
             </div>
             <div>
-              <Text as="span">Participants</Text>
-              <Text>13 across 3 rounds</Text>
+              <Text as="span">Research evidence</Text>
+              <Text>13 participants across 3 rounds</Text>
             </div>
             <div>
               <Text as="span">Outcome</Text>
-              <Text>94.5 mean SUS score</Text>
+              <Text>Revised IA and prototype with 94.5 mean SUS</Text>
             </div>
           </div>
 
@@ -1032,9 +1104,11 @@ function App() {
                 My role
               </Text>
               <Text>
-                I worked across research and design with a four-person team,
-                contributing to competitive analysis, interviews, synthesis,
-                prototyping, usability testing, iteration, and reporting.
+                I executed competitive analysis and shared responsibility for
+                interviews, synthesis, prototyping, usability testing,
+                iteration, and reporting. Working remotely required our team to
+                align evidence across researchers before making collective
+                product and design decisions.
               </Text>
               <div className="case-methods">
                 <Text as="span">Methods</Text>
@@ -1047,18 +1121,18 @@ function App() {
             </div>
 
             <div className="case-main">
-              <Text as="h2">The research challenge</Text>
+              <Text as="h2">The product had to earn the effort it asked of users</Text>
               <Text>
                 People already save and organize media in passive ways that
-                require almost no effort. We needed to understand what could
-                make active tracking and reflection feel worthwhile rather than
-                becoming another obligation.
+                require almost no effort. We needed to determine which product
+                functions could provide enough value to justify onboarding,
+                content entry, collection management, and reflection.
               </Text>
 
               <div className="metric-row">
                 <div>
-                  <Text as="strong">3</Text>
-                  <Text>User interviews</Text>
+                  <Text as="strong">2</Text>
+                  <Text>Competing platforms evaluated</Text>
                 </div>
                 <div>
                   <Text as="strong">10</Text>
@@ -1072,27 +1146,31 @@ function App() {
 
               <div className="research-process">
                 <div>
-                  <Text as="span">01 · Understand</Text>
-                  <Text as="h3">Study existing behavior</Text>
+                  <Text as="span">01 · Product strategy</Text>
+                  <Text as="h3">Competitive patterns defined the opportunity</Text>
                   <Text>
-                    Interviews explored tracking habits, reflection, lists, and
-                    how people discover new media.
+                    Analysis of Goodreads and Letterboxd showed how existing
+                    products organize media, support discovery, and create
+                    friction. We used those patterns to define what Mosaic
+                    should differentiate.
                   </Text>
                 </div>
                 <div>
-                  <Text as="span">02 · Test</Text>
-                  <Text as="h3">Find structural friction</Text>
+                  <Text as="span">02 · Research finding</Text>
+                  <Text as="h3">Core workflows lacked a clear mental model</Text>
                   <Text>
-                    Low-fidelity testing exposed gaps in onboarding,
-                    discoverability, and core task flows.
+                    Low-fidelity testing showed that onboarding did not explain
+                    the product and that content entry and collection controls
+                    were difficult to discover.
                   </Text>
                 </div>
                 <div>
-                  <Text as="span">03 · Iterate</Text>
-                  <Text as="h3">Evaluate the redesign</Text>
+                  <Text as="span">03 · Design response</Text>
+                  <Text as="h3">Evidence directed structural changes</Text>
                   <Text>
-                    A second test measured whether the high-fidelity revision
-                    better matched user expectations.
+                    We revised onboarding, navigation, entry creation, and
+                    collection controls, then evaluated whether the
+                    high-fidelity prototype matched user expectations.
                   </Text>
                 </div>
               </div>
@@ -1106,7 +1184,8 @@ function App() {
               <Text>
                 Participants already kept books, lists, and digital libraries. A
                 new product had to compete with systems that felt close to doing
-                nothing.
+                nothing. This supported reducing required setup and making
+                content entry available where users naturally look.
               </Text>
             </div>
             <div>
@@ -1114,7 +1193,9 @@ function App() {
               <Text as="h3">Reflection has value, but little motivation</Text>
               <Text>
                 People liked the idea of remembering their thoughts, yet the
-                effort of writing often outweighed the perceived benefit.
+                effort of writing often outweighed the perceived benefit. The
+                finding kept lightweight, optional reflection as an open
+                product question rather than treating it as solved.
               </Text>
             </div>
             <div>
@@ -1123,22 +1204,25 @@ function App() {
               <Text>
                 Participants were confident list-makers and relied more on
                 friends and social channels than aggregated review platforms.
+                We prioritized collection management and social discovery over
+                simply reproducing ratings from competing products.
               </Text>
             </div>
           </div>
 
           <div className="finding-callout mosaic-finding">
-            <Text as="span">The iteration</Text>
+              <Text as="span">Research outcome</Text>
             <Text as="h2">
-              We fixed the major structural problems. Motivation remained the
-              harder research question.
+              The redesign resolved observed structural failures. Motivation
+              remained the harder product question.
             </Text>
             <Text>
               Round one showed that users left onboarding without a clear mental
               model and struggled to discover the Add Entry flow. After revising
               onboarding, moving key actions, and clarifying controls, all
               high-fidelity participants understood the product and completed
-              the core tasks.
+              the core tasks. The 94.5 mean SUS score supports the usability of
+              that tested prototype, not long-term adoption.
             </Text>
           </div>
 
@@ -1157,8 +1241,8 @@ function App() {
               />
               <figcaption>
                 <span>01</span>
-                New introductory screens clarified Mosaic’s purpose before
-                account creation.
+                New introductory screens addressed the comprehension gap by
+                explaining Mosaic’s purpose before account creation.
               </figcaption>
             </figure>
             <figure>
@@ -1175,8 +1259,8 @@ function App() {
               />
               <figcaption>
                 <span>02</span>
-                Shelf controls were revised after users struggled to discover
-                the original view toggle.
+                Revised shelf controls made collection management more visible
+                after users missed the original view toggle.
               </figcaption>
             </figure>
             <figure>
@@ -1193,39 +1277,41 @@ function App() {
               />
               <figcaption>
                 <span>03</span>
-                The reflection flow was simplified, while motivation to write
-                remained an opportunity for future research.
+                The reflection flow reduced interaction complexity, while the
+                motivation to write remained a question for future research.
               </figcaption>
             </figure>
           </div>
 
           <div className="recommendation-block">
             <Text as="h2" className="eyebrow">
-              What the next iteration needs
+              Evidence-based next steps
             </Text>
             <div className="recommendation-grid">
               <div>
                 <Text as="span">01</Text>
                 <Text as="h3">Reduce onboarding commitment</Text>
                 <Text>
-                  Simplify or de-emphasize preference selection and make
-                  skipping clearly available.
+                  Further reduce required preference selection and make
+                  skipping unmistakable so users can reach the product value
+                  sooner.
                 </Text>
               </div>
               <div>
                 <Text as="span">02</Text>
                 <Text as="h3">Support more than one mental model</Text>
                 <Text>
-                  Improve Add Entry discoverability and offer contextual entry
-                  points where users already look.
+                  Preserve the primary Add Entry action and add contextual entry
+                  points where different users expect to find them.
                 </Text>
               </div>
               <div>
                 <Text as="span">03</Text>
                 <Text as="h3">Study motivation, not only usability</Text>
                 <Text>
-                  Explore lighter-weight reflection and integrations that make
-                  tracking feel valuable enough to sustain.
+                  Evaluate lighter-weight reflection and integrations before
+                  claiming that usability improvements will support continued
+                  use.
                 </Text>
               </div>
             </div>
@@ -1504,18 +1590,29 @@ function App() {
                 <Text className="resume-role">
                   Graduate Research Assistant
                 </Text>
+                <Text className="resume-overview">
+                  Investigated multimedia accessibility barriers to inform
+                  inclusive technologies that improve access to audiovisual
+                  content for people with disabilities.
+                </Text>
                 <ul>
                   <li>
-                    Conducted qualitative coding of audiovisual media using a
-                    structured accessibility research codebook.
+                    Produced structured qualitative datasets of audiovisual
+                    media, enabling systematic analysis of multimedia
+                    accessibility barriers.
                   </li>
                   <li>
-                    Reviewed and synthesized academic literature to inform
-                    research decisions and coding practices.
+                    Synthesized academic literature to guide methodological
+                    decisions and strengthen research practices.
                   </li>
                   <li>
-                    Contributed to a research manuscript investigating
-                    multimedia accessibility barriers; submission pending.
+                    Developed browser-based automation tools to streamline
+                    qualitative coding workflows and reduce manual navigation.
+                  </li>
+                  <li>
+                    Developed findings for a manuscript intended to inform
+                    future accessible multimedia technologies; submission
+                    pending.
                   </li>
                 </ul>
               </div>
@@ -1533,22 +1630,24 @@ function App() {
                 <Text className="resume-role">UX Researcher & Designer</Text>
                 <ul>
                   <li>
-                    Designed a gamified, location-based photography platform to
-                    support local discovery and engagement.
+                    Transformed a gamified photography concept into a
+                    research-informed, working interactive prototype through
+                    three iterative design cycles.
                   </li>
                   <li>
-                    Tested three workflows with two participants; all six task
-                    attempts succeeded, while location requirements and saved
-                    uploads caused confusion.
+                    Executed usability testing to uncover friction in
+                    location-based interactions and content uploads, informing
+                    targeted improvements to core workflows.
                   </li>
                   <li>
-                    Translated findings into map and navigation refinements,
-                    clearer proximity indicators, and privacy disclosures
-                    across three design iterations.
+                    Refined map interactions, proximity indicators, and privacy
+                    disclosures to simplify navigation, clarify location
+                    requirements, and increase transparency.
                   </li>
                   <li>
-                    Developed responsive, interactive high-fidelity prototypes
-                    for standard and widescreen mobile layouts.
+                    Delivered interactive high-fidelity prototypes for multiple
+                    mobile screen sizes with consistent functionality and
+                    navigation.
                   </li>
                 </ul>
               </div>
@@ -1560,13 +1659,14 @@ function App() {
                 <Text className="resume-role">UX Researcher</Text>
                 <ul>
                   <li>
-                    Collaborated in a remote four-person team and evaluated
-                    Goodreads and Letterboxd to inform product design.
+                    Executed competitive research in a distributed team,
+                    evaluating Amazon Goodreads and Letterboxd to inform product
+                    strategy and design decisions.
                   </li>
                   <li>
-                    Tested three workflows with five participants, identifying
-                    issues with product comprehension and feature
-                    discoverability.
+                    Tested core onboarding, content entry, and collection
+                    management workflows, uncovering barriers to product
+                    comprehension and feature discoverability.
                   </li>
                   <li>
                     Recommended changes to onboarding, entry creation, and
@@ -1584,16 +1684,19 @@ function App() {
                 <Text className="resume-role">UX Researcher</Text>
                 <ul>
                   <li>
-                    Conducted remote usability testing with five participants
-                    across three core website workflows.
+                    Evaluated a Chicago-based LGBTQIA+ nonprofit website,
+                    uncovering barriers to volunteer recruitment, fundraising,
+                    and community support services.
                   </li>
                   <li>
-                    Identified 0% task success for volunteer registration
-                    versus 100% for donations and support-group discovery.
+                    Exposed a critical recruitment barrier: every study
+                    participant was unable to locate the volunteer registration
+                    form.
                   </li>
                   <li>
-                    Recommended changes to improve volunteer form
-                    discoverability, donation pathways, and website navigation.
+                    Developed evidence-based recommendations to streamline
+                    registration, simplify donation pathways, and improve
+                    access to community resources.
                   </li>
                 </ul>
               </div>
@@ -1633,17 +1736,23 @@ function App() {
                   survey design
                 </Text>
                 <Text>
-                  <strong>Research and analysis:</strong> Qualitative coding,
-                  affinity mapping, statistical analysis, and research
-                  synthesis
+                  <strong>Research and analysis:</strong> Quantitative research,
+                  qualitative research, affinity mapping, statistical analysis,
+                  and research synthesis
                 </Text>
                 <Text>
-                  <strong>Design and accessibility:</strong> User-centered
-                  design, accessibility research, and interactive prototyping
+                  <strong>Design:</strong> User-centered design, interaction
+                  design, and high-fidelity prototyping
+                </Text>
+                <Text>
+                  <strong>Accessibility:</strong> WCAG 2.2, accessibility
+                  auditing, assistive technology research, inclusive design,
+                  multimedia accessibility, and screen reader testing
                 </Text>
                 <Text>
                   <strong>Tools:</strong> Figma, Axure, Qualtrics,
-                  HTML/CSS/JavaScript, Microsoft Office, and Google Workspace
+                  ATLAS.ti, SPSS, UserTesting, HTML/CSS/JavaScript, Microsoft
+                  Office, and Google Workspace
                 </Text>
               </div>
             </section>
